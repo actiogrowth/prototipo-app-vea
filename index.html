@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Vida en Arte Kids</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --purple:#534AB7;--purple-light:#EEEDFE;--purple-dark:#3C3489;
+  --teal:#0F6E56;--teal-light:#E1F5EE;
+  --amber:#BA7517;--amber-light:#FAEEDA;
+  --coral:#993C1D;--coral-light:#FAECE7;
+  --green:#27500A;--green-light:#EAF3DE;
+  --bg:#ffffff;--bg2:#f5f5f3;--bg3:#eeede9;
+  --text:#111110;--text2:#6b6b67;
+  --border:rgba(0,0,0,0.1);--border2:rgba(0,0,0,0.18);
+  --radius:12px;--radius-sm:8px;
+}
+html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:#f0efeb;color:var(--text);font-size:16px;-webkit-font-smoothing:antialiased}
+.app{width:100%;max-width:430px;height:100vh;height:100dvh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;position:relative}
+@media(min-width:500px){.app{box-shadow:0 0 40px rgba(0,0,0,.12);border-radius:20px;height:calc(100vh - 40px);height:calc(100dvh - 40px);margin:20px auto}}
+.screen{display:none;flex-direction:column;height:100%;overflow:hidden}
+.screen.on{display:flex}
+/* top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:0.5px solid var(--border);background:var(--bg);flex-shrink:0;min-height:48px}
+.topbar .back{font-size:14px;color:var(--purple);cursor:pointer;min-width:64px;padding:4px 0}
+.topbar h2{font-size:16px;font-weight:500;color:var(--text);text-align:center;flex:1}
+.topbar .ph{min-width:64px}
+/* scroll area */
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:16px}
+/* bottom nav */
+.bnav{display:flex;border-top:0.5px solid var(--border);background:var(--bg);padding:8px 0;padding-bottom:max(8px,env(safe-area-inset-bottom));flex-shrink:0}
+.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;cursor:pointer;padding:4px 0;font-family:inherit}
+.bnav button .ic{font-size:22px;line-height:1.2}
+.bnav button .lb{font-size:10px;color:var(--text2)}
+.bnav button.on .lb{color:var(--purple)}
+/* cards */
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;cursor:pointer;transition:background .15s}
+.card:active{background:var(--bg2)}
+.nc{cursor:default}.nc:active{background:var(--bg)}
+/* grid */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+/* section label */
+.sl{font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+/* badge */
+.badge{display:inline-block;font-size:11px;padding:3px 8px;border-radius:6px;font-weight:500;white-space:nowrap;flex-shrink:0}
+.bp{background:var(--purple-light);color:var(--purple-dark)}
+.bg{background:var(--green-light);color:var(--green)}
+.ba{background:var(--amber-light);color:var(--amber)}
+.bt{background:var(--teal-light);color:var(--teal)}
+.bc{background:var(--coral-light);color:var(--coral)}
+/* progress bar */
+.pbar{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden}
+.pfill{height:100%;border-radius:3px}
+/* tag pill */
+.tag{display:inline-flex;align-items:center;background:var(--bg2);border:0.5px solid var(--border);border-radius:6px;padding:5px 12px;font-size:13px;cursor:pointer;color:var(--text)}
+.tag.on{background:var(--purple-light);border-color:#AFA9EC;color:var(--purple-dark)}
+/* divider */
+.dv{height:0.5px;background:var(--border);margin:8px 0}
+/* metric card */
+.metric{background:var(--bg2);border-radius:10px;padding:14px;border:0.5px solid var(--border)}
+.metric .ml{font-size:11px;color:var(--text2);margin-bottom:4px}
+.metric .mv{font-size:24px;font-weight:500;color:var(--text)}
+.metric .md{font-size:11px;color:var(--teal);margin-top:2px}
+/* checkbox */
+.chk{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;color:white}
+.chk.done{background:var(--purple)}
+.chk.open{background:var(--bg2);border:0.5px solid var(--border2)}
+/* post */
+.post{padding:14px 16px;border-bottom:0.5px solid var(--border)}
+/* input */
+.ifield{width:100%;border:0.5px solid var(--border2);border-radius:var(--radius-sm);padding:12px;font-size:16px;font-family:inherit;color:var(--text);background:var(--bg);outline:none;-webkit-appearance:none}
+.ifield:focus{border-color:var(--purple)}
+/* buttons */
+.btn1{width:100%;padding:14px;background:var(--purple);color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:500;cursor:pointer;font-family:inherit;-webkit-appearance:none}
+.btn1:active{background:var(--purple-dark)}
+.btn2{padding:9px 16px;background:none;color:var(--purple);border:0.5px solid #AFA9EC;border-radius:10px;font-size:13px;cursor:pointer;font-family:inherit}
+/* hero card */
+.hero{background:var(--purple-light);border:0.5px solid #AFA9EC;border-radius:var(--radius);padding:14px 16px}
+/* photo tile */
+.tile{aspect-ratio:1;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:30px;border:0.5px solid var(--border)}
+/* event row */
+.evtr{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.evtd{text-align:center;min-width:42px;background:var(--bg2);border-radius:var(--radius-sm);padding:6px 4px;flex-shrink:0}
+.evtd .em{font-size:10px;color:var(--purple);font-weight:500}
+.evtd .ed{font-size:20px;font-weight:500;color:var(--text);line-height:1.2}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ── LOGIN ── -->
+<div id="login" class="screen on" style="justify-content:center;padding:40px 24px 32px">
+  <div style="text-align:center;margin-bottom:36px">
+    <div style="width:72px;height:72px;border-radius:18px;background:var(--purple);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:32px">🎨</div>
+    <h1 style="font-size:22px;font-weight:500;margin-bottom:6px">Vida en Arte Kids</h1>
+    <p style="font-size:14px;color:var(--text2)">Bienvenido/a de vuelta</p>
+  </div>
+  <div style="margin-bottom:14px">
+    <label style="font-size:13px;color:var(--text2);display:block;margin-bottom:6px">Correo electrónico</label>
+    <input class="ifield" type="email" value="mama@ejemplo.com" autocomplete="email">
+  </div>
+  <div style="margin-bottom:24px">
+    <label style="font-size:13px;color:var(--text2);display:block;margin-bottom:6px">Contraseña</label>
+    <input class="ifield" type="password" value="••••••••" autocomplete="current-password">
+  </div>
+  <button class="btn1" onclick="go('home')">Ingresar</button>
+  <p style="text-align:center;font-size:13px;color:var(--purple);margin-top:20px;cursor:pointer">¿Olvidaste tu contraseña?</p>
+</div>
+
+<!-- ── HOME ── -->
+<div id="home" class="screen">
+  <div style="padding:16px 16px 12px;border-bottom:0.5px solid var(--border);flex-shrink:0">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div>
+        <p style="font-size:12px;color:var(--text2)">Buenos días,</p>
+        <h2 style="font-size:18px;font-weight:500">Familia García 👋</h2>
+      </div>
+      <div style="width:40px;height:40px;border-radius:50%;background:var(--purple-light);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer">👩</div>
+    </div>
+    <div class="hero">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:54px;height:54px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0">🧒</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
+            <h3 style="font-size:16px;font-weight:500;color:#26215C">Sofía García</h3>
+            <span class="badge bp">Grupo Amarillo</span>
+          </div>
+          <p style="font-size:12px;color:var(--purple);margin-top:2px">4 años · Kínder A</p>
+          <div style="margin-top:8px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+              <span style="font-size:11px;color:var(--purple)">Score del hogar</span>
+              <span style="font-size:11px;font-weight:500;color:var(--purple-dark)">72%</span>
+            </div>
+            <div class="pbar"><div class="pfill" style="width:72%;background:var(--purple)"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll">
+    <div style="height:14px"></div>
+    <div class="g2" style="margin-bottom:14px">
+      <div class="card" style="margin-bottom:0" onclick="go('reportes')">
+        <div style="font-size:22px;margin-bottom:6px">📋</div>
+        <p style="font-size:13px;font-weight:500">Reporte de hoy</p>
+        <p style="font-size:11px;color:var(--text2);margin-top:2px">Ver informe diario</p>
+      </div>
+      <div class="card" style="margin-bottom:0" onclick="go('dashboard')">
+        <div style="font-size:22px;margin-bottom:6px">📈</div>
+        <p style="font-size:13px;font-weight:500">Avances</p>
+        <p style="font-size:11px;color:var(--text2);margin-top:2px">Dashboard mensual</p>
+      </div>
+      <div class="card" style="margin-bottom:0" onclick="go('habitos')">
+        <div style="font-size:22px;margin-bottom:6px">✅</div>
+        <p style="font-size:13px;font-weight:500">Hábitos VEA</p>
+        <p style="font-size:11px;color:var(--text2);margin-top:2px">3 pendientes hoy</p>
+      </div>
+      <div class="card" style="margin-bottom:0" onclick="go('activos')">
+        <div style="font-size:22px;margin-bottom:6px">📁</div>
+        <p style="font-size:13px;font-weight:500">Activos</p>
+        <p style="font-size:11px;color:var(--text2);margin-top:2px">Fotos · Guías</p>
+      </div>
+    </div>
+    <div class="dv"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <p class="sl" style="margin-bottom:0">Próximos eventos</p>
+      <span style="font-size:12px;color:var(--purple);cursor:pointer" onclick="go('calendario')">Ver todos</span>
+    </div>
+    <div class="card" style="display:flex;gap:12px;align-items:center" onclick="go('calendario')">
+      <div style="text-align:center;min-width:40px">
+        <div style="font-size:11px;color:var(--purple);font-weight:500">ABR</div>
+        <div style="font-size:20px;font-weight:500;line-height:1.2">12</div>
+      </div>
+      <div style="flex:1;min-width:0">
+        <p style="font-size:14px;font-weight:500">Paseo al Club Ecuestre</p>
+        <p style="font-size:12px;color:var(--text2)">9:00 AM · Salida desde VEA</p>
+      </div>
+      <span class="badge bt">Paseo</span>
+    </div>
+    <div class="card" style="display:flex;gap:12px;align-items:center" onclick="go('calendario')">
+      <div style="text-align:center;min-width:40px">
+        <div style="font-size:11px;color:var(--purple);font-weight:500">ABR</div>
+        <div style="font-size:20px;font-weight:500;line-height:1.2">18</div>
+      </div>
+      <div style="flex:1;min-width:0">
+        <p style="font-size:14px;font-weight:500">Entrenamiento de niñeras</p>
+        <p style="font-size:12px;color:var(--text2)">6:00 PM · Virtual</p>
+      </div>
+      <span class="badge bp">Sesión</span>
+    </div>
+    <div class="dv"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <p class="sl" style="margin-bottom:0">Red social</p>
+      <span style="font-size:12px;color:var(--purple);cursor:pointer" onclick="go('social')">Ver todo</span>
+    </div>
+    <div class="g3" onclick="go('social')" style="cursor:pointer">
+      <div class="tile" style="background:var(--purple-light)">🎨</div>
+      <div class="tile" style="background:var(--teal-light)">🧩</div>
+      <div class="tile" style="background:var(--amber-light)">🎭</div>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+  <div class="bnav">
+    <button class="on" onclick="go('home')"><span class="ic">🏠</span><span class="lb">Inicio</span></button>
+    <button onclick="go('reportes')"><span class="ic">📋</span><span class="lb">Reportes</span></button>
+    <button onclick="go('social')"><span class="ic">📸</span><span class="lb">Red social</span></button>
+    <button onclick="go('calendario')"><span class="ic">📅</span><span class="lb">Eventos</span></button>
+  </div>
+</div>
+
+<!-- ── REPORTES ── -->
+<div id="reportes" class="screen">
+  <div class="topbar"><span class="back" onclick="go('home')">← Inicio</span><h2>Reporte diario</h2><div class="ph"></div></div>
+  <div class="scroll">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:12px;background:var(--bg2);border-radius:10px">
+      <div style="font-size:28px">🧒</div>
+      <div style="flex:1;min-width:0">
+        <p style="font-size:15px;font-weight:500">Sofía García</p>
+        <p style="font-size:12px;color:var(--text2)">Martes 1 de abril, 2025</p>
+      </div>
+      <span class="badge bg">Entregado</span>
+    </div>
+    <p class="sl">Estado del día</p>
+    <div class="g2" style="margin-bottom:16px">
+      <div class="card nc" style="margin-bottom:0;text-align:center"><div style="font-size:26px;margin-bottom:4px">😊</div><p style="font-size:13px;font-weight:500">Ánimo</p><p style="font-size:11px;color:var(--text2)">Muy feliz</p></div>
+      <div class="card nc" style="margin-bottom:0;text-align:center"><div style="font-size:26px;margin-bottom:4px">😴</div><p style="font-size:13px;font-weight:500">Descanso</p><p style="font-size:11px;color:var(--text2)">Durmió bien</p></div>
+      <div class="card nc" style="margin-bottom:0;text-align:center"><div style="font-size:26px;margin-bottom:4px">🥗</div><p style="font-size:13px;font-weight:500">Alimentación</p><p style="font-size:11px;color:var(--text2)">Comió todo</p></div>
+      <div class="card nc" style="margin-bottom:0;text-align:center"><div style="font-size:26px;margin-bottom:4px">⭐</div><p style="font-size:13px;font-weight:500">Conducta</p><p style="font-size:11px;color:var(--text2)">Excelente</p></div>
+    </div>
+    <p class="sl">Nota del maestro</p>
+    <div class="card nc" style="margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <div style="width:30px;height:30px;border-radius:50%;background:var(--teal-light);display:flex;align-items:center;justify-content:center;font-size:15px">👩‍🏫</div>
+        <p style="font-size:13px;font-weight:500">Maestra Ana</p>
+      </div>
+      <p style="font-size:14px;line-height:1.6">Sofía tuvo un día excelente. Participó activamente durante la obra de "El monstruo de colores" y logró identificar todos los colores en inglés. Mostró iniciativa al ayudar a sus compañeros durante Let's Create.</p>
+    </div>
+    <p class="sl">Actividades del día</p>
+    <div class="card nc" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:16px">🎨</span><span style="font-size:14px">Let's Create</span></div><span class="badge bg">Completado</span></div>
+      <div class="dv"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:16px">💬</span><span style="font-size:14px">Let's Speak</span></div><span class="badge bg">Completado</span></div>
+      <div class="dv"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:16px">🧘</span><span style="font-size:14px">Mindfulness</span></div><span class="badge ba">En proceso</span></div>
+    </div>
+    <p class="sl">Reportes anteriores</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;padding-bottom:4px">
+      <span class="tag on">Hoy</span><span class="tag">Mar 31</span><span class="tag">Mar 30</span><span class="tag">Mar 27</span>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+  <div class="bnav">
+    <button onclick="go('home')"><span class="ic">🏠</span><span class="lb">Inicio</span></button>
+    <button class="on"><span class="ic">📋</span><span class="lb">Reportes</span></button>
+    <button onclick="go('social')"><span class="ic">📸</span><span class="lb">Red social</span></button>
+    <button onclick="go('calendario')"><span class="ic">📅</span><span class="lb">Eventos</span></button>
+  </div>
+</div>
+
+<!-- ── DASHBOARD ── -->
+<div id="dashboard" class="screen">
+  <div class="topbar"><span class="back" onclick="go('home')">← Inicio</span><h2>Avances</h2><div class="ph"></div></div>
+  <div class="scroll">
+    <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+      <span class="tag on">Mensual</span><span class="tag">Trimestral</span><span class="tag">Desde el inicio</span>
+    </div>
+    <p class="sl">Marzo 2025</p>
+    <div class="g2" style="margin-bottom:16px">
+      <div class="metric"><div class="ml">Asistencia</div><div class="mv">96%</div><div class="md">↑ +2% vs Feb</div></div>
+      <div class="metric"><div class="ml">Score del hogar</div><div class="mv">72%</div><div class="md">↑ +8% vs Feb</div></div>
+    </div>
+    <p class="sl">Dimensiones de desarrollo</p>
+    <div class="card nc" style="margin-bottom:16px">
+      <div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:13px">Lenguaje y comunicación</span><span style="font-size:13px;font-weight:500">82%</span></div>
+        <div class="pbar"><div class="pfill" style="width:82%;background:var(--purple)"></div></div>
+      </div>
+      <div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:13px">Expresión creativa</span><span style="font-size:13px;font-weight:500">91%</span></div>
+        <div class="pbar"><div class="pfill" style="width:91%;background:var(--teal)"></div></div>
+      </div>
+      <div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:13px">Motricidad fina</span><span style="font-size:13px;font-weight:500">67%</span></div>
+        <div class="pbar"><div class="pfill" style="width:67%;background:var(--amber)"></div></div>
+      </div>
+      <div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:13px">Inteligencia emocional</span><span style="font-size:13px;font-weight:500">78%</span></div>
+        <div class="pbar"><div class="pfill" style="width:78%;background:var(--coral)"></div></div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:13px">Inglés</span><span style="font-size:13px;font-weight:500">55%</span></div>
+        <div class="pbar"><div class="pfill" style="width:55%;background:var(--purple)"></div></div>
+      </div>
+    </div>
+    <p class="sl">Plan personalizado — Focos activos</p>
+    <div class="card nc">
+      <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0">
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--purple-light);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">🎯</div>
+        <div><p style="font-size:14px;font-weight:500">Fortalecer motricidad fina</p><p style="font-size:12px;color:var(--text2);margin-top:2px">Actividades de pinza y trazo fino · Q2 2025</p></div>
+      </div>
+      <div class="dv"></div>
+      <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0">
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--teal-light);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">🗣️</div>
+        <div><p style="font-size:14px;font-weight:500">Vocabulario en inglés</p><p style="font-size:12px;color:var(--text2);margin-top:2px">Colors, numbers &amp; body parts · Q2 2025</p></div>
+      </div>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+  <div class="bnav">
+    <button onclick="go('home')"><span class="ic">🏠</span><span class="lb">Inicio</span></button>
+    <button onclick="go('reportes')"><span class="ic">📋</span><span class="lb">Reportes</span></button>
+    <button onclick="go('social')"><span class="ic">📸</span><span class="lb">Red social</span></button>
+    <button onclick="go('calendario')"><span class="ic">📅</span><span class="lb">Eventos</span></button>
+  </div>
+</div>
+
+<!-- ── HABITOS ── -->
+<div id="habitos" class="screen">
+  <div class="topbar"><span class="back" onclick="go('home')">← Inicio</span><h2>Hábitos VEA</h2><div class="ph"></div></div>
+  <div class="scroll">
+    <div style="background:var(--purple-light);border:0.5px solid #AFA9EC;border-radius:10px;padding:14px;margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <p style="font-size:14px;font-weight:500;color:var(--purple-dark)">Score del hogar</p>
+        <p style="font-size:18px;font-weight:500;color:var(--purple-dark)">72%</p>
+      </div>
+      <div style="height:8px;background:#fff;border-radius:4px;overflow:hidden"><div style="height:100%;width:72%;background:var(--purple);border-radius:4px"></div></div>
+      <p style="font-size:11px;color:var(--purple);margin-top:6px">28% para completar el hogar ideal VEA</p>
+    </div>
+    <p class="sl">Alimentación</p>
+    <div class="card nc" style="margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--border)"><div class="chk done">✓</div><p style="font-size:14px;color:var(--text2);text-decoration:line-through">Sin azúcar refinada en desayuno</p></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--border)"><div class="chk done">✓</div><p style="font-size:14px;color:var(--text2);text-decoration:line-through">Fruta de temporada en la merienda</p></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--border)"><div class="chk open"></div><p style="font-size:14px">Cena antes de las 7pm</p></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 0"><div class="chk open"></div><p style="font-size:14px">Sin pantallas durante comida</p></div>
+    </div>
+    <p class="sl">Rutinas y hábitos</p>
+    <div class="card nc" style="margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--border)"><div class="chk done">✓</div><p style="font-size:14px;color:var(--text2);text-decoration:line-through">Lectura de cuento antes de dormir</p></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--border)"><div class="chk done">✓</div><p style="font-size:14px;color:var(--text2);text-decoration:line-through">Hora de dormir antes de 9pm</p></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--border)"><div class="chk open"></div><p style="font-size:14px">30 min de juego libre sin pantallas</p></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 0"><div class="chk open"></div><p style="font-size:14px">Refuerzo de vocabulario en inglés</p></div>
+    </div>
+    <p class="sl">Entorno del hogar</p>
+    <div class="card nc">
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--border)"><div class="chk done">✓</div><p style="font-size:14px;color:var(--text2);text-decoration:line-through">Espacio de juego organizado y seguro</p></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--border)"><div class="chk open"></div><p style="font-size:14px">Libros infantiles accesibles al niño</p></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 0"><div class="chk open"></div><p style="font-size:14px">Materiales de arte en casa</p></div>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+  <div class="bnav">
+    <button onclick="go('home')"><span class="ic">🏠</span><span class="lb">Inicio</span></button>
+    <button onclick="go('reportes')"><span class="ic">📋</span><span class="lb">Reportes</span></button>
+    <button onclick="go('social')"><span class="ic">📸</span><span class="lb">Red social</span></button>
+    <button onclick="go('calendario')"><span class="ic">📅</span><span class="lb">Eventos</span></button>
+  </div>
+</div>
+
+<!-- ── ACTIVOS ── -->
+<div id="activos" class="screen">
+  <div class="topbar"><span class="back" onclick="go('home')">← Inicio</span><h2>Activos</h2><div class="ph"></div></div>
+  <div class="scroll">
+    <p class="sl">Bóveda del recuerdo — Sofía</p>
+    <div class="g3" style="margin-bottom:12px">
+      <div class="tile" style="background:var(--purple-light)">🎨</div>
+      <div class="tile" style="background:var(--teal-light)">🧩</div>
+      <div class="tile" style="background:var(--amber-light)">🎭</div>
+      <div class="tile" style="background:var(--coral-light)">🌸</div>
+      <div class="tile" style="background:var(--green-light)">🎵</div>
+      <div class="tile" style="background:var(--purple-light)">🧁</div>
+      <div class="tile" style="background:var(--teal-light)">🌈</div>
+      <div class="tile" style="background:var(--amber-light)">🎪</div>
+      <div class="tile" style="background:var(--coral-light)">🦋</div>
+    </div>
+    <button class="btn2" style="margin-bottom:16px;width:100%">📥 Descargar todo</button>
+    <p class="sl">Entrenamiento de niñeras</p>
+    <div class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:10px">
+      <div style="font-size:24px">🎓</div>
+      <div style="flex:1;min-width:0"><p style="font-size:14px;font-weight:500">Sesión 1 — Rutinas y límites</p><p style="font-size:12px;color:var(--text2)">15 mar 2025 · 45 min</p></div>
+      <span class="badge bg">Vista</span>
+    </div>
+    <div class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:16px">
+      <div style="font-size:24px">🎓</div>
+      <div style="flex:1;min-width:0"><p style="font-size:14px;font-weight:500">Sesión 2 — Alimentación consciente</p><p style="font-size:12px;color:var(--text2)">29 mar 2025 · 40 min</p></div>
+      <span class="badge bp">Nueva</span>
+    </div>
+    <p class="sl">Guías y documentos</p>
+    <div class="card" style="display:flex;gap:12px;align-items:center;margin-bottom:10px">
+      <div style="font-size:24px">🥗</div>
+      <div style="flex:1;min-width:0"><p style="font-size:14px;font-weight:500">Guía de alimentación VEA</p><p style="font-size:12px;color:var(--text2)">PDF · Actualizado feb 2025</p></div>
+      <span style="font-size:20px;color:var(--text2)">↓</span>
+    </div>
+    <div class="card" style="display:flex;gap:12px;align-items:center">
+      <div style="font-size:24px">🏠</div>
+      <div style="flex:1;min-width:0"><p style="font-size:14px;font-weight:500">Guía de hábitos del hogar</p><p style="font-size:12px;color:var(--text2)">PDF · Actualizado mar 2025</p></div>
+      <span style="font-size:20px;color:var(--text2)">↓</span>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+  <div class="bnav">
+    <button onclick="go('home')"><span class="ic">🏠</span><span class="lb">Inicio</span></button>
+    <button onclick="go('reportes')"><span class="ic">📋</span><span class="lb">Reportes</span></button>
+    <button onclick="go('social')"><span class="ic">📸</span><span class="lb">Red social</span></button>
+    <button onclick="go('calendario')"><span class="ic">📅</span><span class="lb">Eventos</span></button>
+  </div>
+</div>
+
+<!-- ── SOCIAL ── -->
+<div id="social" class="screen">
+  <div class="topbar"><span class="back" onclick="go('home')">← Inicio</span><h2>Red social VEA</h2><div class="ph"></div></div>
+  <div style="padding:10px 16px;background:var(--bg2);border-bottom:0.5px solid var(--border);flex-shrink:0">
+    <p style="font-size:12px;color:var(--text2)">Publicaciones del equipo · Todos los grupos</p>
+  </div>
+  <div class="scroll" style="padding:0">
+    <div class="post">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--purple-light);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🎨</div>
+        <div style="flex:1;min-width:0"><p style="font-size:13px;font-weight:500">Grupo Amarillo</p><p style="font-size:11px;color:var(--text2)">Hoy, 2:30pm</p></div>
+        <span style="font-size:11px;color:var(--text2)">👶 8 niños</span>
+      </div>
+      <div style="aspect-ratio:16/9;border-radius:10px;background:var(--purple-light);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:52px;margin-bottom:10px">🎨</div>
+      <p style="font-size:14px;line-height:1.5;margin-bottom:8px">Clase de pintura con el cuento del Monstruo de Colores. Los niños mezclaron colores y crearon sus propios monstruos.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="badge bp">Let's Create</span><span class="badge bp">Grupo Amarillo</span></div>
+      <div style="display:flex;gap:16px"><span style="font-size:13px;color:var(--text2);cursor:pointer">❤️ Me encanta</span><span style="font-size:13px;color:var(--text2);cursor:pointer">💬 Comentar</span></div>
+    </div>
+    <div class="post">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--teal-light);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🧩</div>
+        <div style="flex:1;min-width:0"><p style="font-size:13px;font-weight:500">Grupo Verde</p><p style="font-size:11px;color:var(--text2)">Ayer, 11:00am</p></div>
+        <span style="font-size:11px;color:var(--text2)">👶 9 niños</span>
+      </div>
+      <div style="aspect-ratio:16/9;border-radius:10px;background:var(--teal-light);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:52px;margin-bottom:10px">🧩</div>
+      <p style="font-size:14px;line-height:1.5;margin-bottom:8px">Resolviendo rompecabezas gigantes durante Let's Think. Gran trabajo en equipo de todos.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="badge bt">Let's Think</span><span class="badge bt">Grupo Verde</span></div>
+      <div style="display:flex;gap:16px"><span style="font-size:13px;color:var(--text2);cursor:pointer">❤️ Me encanta</span><span style="font-size:13px;color:var(--text2);cursor:pointer">💬 Comentar</span></div>
+    </div>
+    <div class="post">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--amber-light);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🎭</div>
+        <div style="flex:1;min-width:0"><p style="font-size:13px;font-weight:500">Todos los grupos</p><p style="font-size:11px;color:var(--text2)">Lun 28, 9:30am</p></div>
+        <span style="font-size:11px;color:var(--text2)">👶 27 niños</span>
+      </div>
+      <div style="aspect-ratio:16/9;border-radius:10px;background:var(--amber-light);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:52px;margin-bottom:10px">🎭</div>
+      <p style="font-size:14px;line-height:1.5;margin-bottom:8px">Ensayo de la obra de teatro mensual. Los actores estrella ya tienen su personaje favorito.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="badge ba">Obra de teatro</span><span class="badge ba">Evento</span></div>
+      <div style="display:flex;gap:16px"><span style="font-size:13px;color:var(--text2);cursor:pointer">❤️ Me encanta</span><span style="font-size:13px;color:var(--text2);cursor:pointer">💬 Comentar</span></div>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+  <div class="bnav">
+    <button onclick="go('home')"><span class="ic">🏠</span><span class="lb">Inicio</span></button>
+    <button onclick="go('reportes')"><span class="ic">📋</span><span class="lb">Reportes</span></button>
+    <button class="on"><span class="ic">📸</span><span class="lb">Red social</span></button>
+    <button onclick="go('calendario')"><span class="ic">📅</span><span class="lb">Eventos</span></button>
+  </div>
+</div>
+
+<!-- ── CALENDARIO ── -->
+<div id="calendario" class="screen">
+  <div class="topbar"><span class="back" onclick="go('home')">← Inicio</span><h2>Eventos</h2><div class="ph"></div></div>
+  <div class="scroll">
+    <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+      <span class="tag on">Abril</span><span class="tag">Mayo</span><span class="tag">Junio</span>
+    </div>
+    <p class="sl">Próximamente</p>
+    <div class="evtr">
+      <div class="evtd"><div class="em">ABR</div><div class="ed">12</div></div>
+      <div class="card nc" style="flex:1;margin-bottom:0;display:flex;align-items:flex-start;gap:10px">
+        <div style="font-size:20px;flex-shrink:0">🐴</div>
+        <div style="flex:1;min-width:0"><p style="font-size:14px;font-weight:500">Paseo al Club Ecuestre</p><p style="font-size:12px;color:var(--text2);margin-top:2px">9:00 AM · 2 horas</p></div>
+        <span class="badge bt">Paseo</span>
+      </div>
+    </div>
+    <div style="height:8px"></div>
+    <div class="evtr">
+      <div class="evtd"><div class="em">ABR</div><div class="ed">15</div></div>
+      <div class="card nc" style="flex:1;margin-bottom:0;display:flex;align-items:flex-start;gap:10px">
+        <div style="font-size:20px;flex-shrink:0">📊</div>
+        <div style="flex:1;min-width:0"><p style="font-size:14px;font-weight:500">Evaluación mensual de avance</p><p style="font-size:12px;color:var(--text2);margin-top:2px">Durante la jornada</p></div>
+        <span class="badge bp">Evaluación</span>
+      </div>
+    </div>
+    <div style="height:8px"></div>
+    <div class="evtr">
+      <div class="evtd"><div class="em">ABR</div><div class="ed">18</div></div>
+      <div class="card nc" style="flex:1;margin-bottom:0;display:flex;align-items:flex-start;gap:10px">
+        <div style="font-size:20px;flex-shrink:0">🎓</div>
+        <div style="flex:1;min-width:0"><p style="font-size:14px;font-weight:500">Entrenamiento niñeras · Sesión 3</p><p style="font-size:12px;color:var(--text2);margin-top:2px">6:00 PM · Virtual · 45 min</p></div>
+        <span class="badge bp">Sesión</span>
+      </div>
+    </div>
+    <div style="height:8px"></div>
+    <div class="evtr">
+      <div class="evtd"><div class="em">ABR</div><div class="ed">25</div></div>
+      <div class="card nc" style="flex:1;margin-bottom:0;display:flex;align-items:flex-start;gap:10px">
+        <div style="font-size:20px;flex-shrink:0">🌍</div>
+        <div style="flex:1;min-width:0"><p style="font-size:14px;font-weight:500">Día de las Familias</p><p style="font-size:12px;color:var(--text2);margin-top:2px">Todo el día · Vida en Arte</p></div>
+        <span class="badge bc">Especial</span>
+      </div>
+    </div>
+    <div style="height:8px"></div>
+    <div class="evtr">
+      <div class="evtd"><div class="em">ABR</div><div class="ed">30</div></div>
+      <div class="card nc" style="flex:1;margin-bottom:0;display:flex;align-items:flex-start;gap:10px">
+        <div style="font-size:20px;flex-shrink:0">🎭</div>
+        <div style="flex:1;min-width:0"><p style="font-size:14px;font-weight:500">Obra de teatro — El lobo y los tres cerditos</p><p style="font-size:12px;color:var(--text2);margin-top:2px">10:00 AM · Auditorio VEA</p></div>
+        <span class="badge ba">Obra</span>
+      </div>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+  <div class="bnav">
+    <button onclick="go('home')"><span class="ic">🏠</span><span class="lb">Inicio</span></button>
+    <button onclick="go('reportes')"><span class="ic">📋</span><span class="lb">Reportes</span></button>
+    <button onclick="go('social')"><span class="ic">📸</span><span class="lb">Red social</span></button>
+    <button class="on"><span class="ic">📅</span><span class="lb">Eventos</span></button>
+  </div>
+</div>
+
+</div>
+<script>
+function go(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on');});
+  var el=document.getElementById(id);
+  if(el){
+    el.classList.add('on');
+    var sc=el.querySelector('.scroll');
+    if(sc)sc.scrollTop=0;
+  }
+}
+</script>
+</body>
+</html>
